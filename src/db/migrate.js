@@ -19,7 +19,7 @@ runMigration()
 
     process.exit(0);
   })
-  .catch((e) => {
+  .catch(e => {
     console.error("Failed to run migration.");
     console.error(e);
 
