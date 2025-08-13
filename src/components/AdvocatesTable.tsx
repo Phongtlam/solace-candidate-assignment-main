@@ -8,12 +8,15 @@ import {
   flexRender,
   getCoreRowModel,
   getFilteredRowModel,
+  getPaginationRowModel,
   getSortedRowModel,
   SortingState,
   useReactTable,
 } from "@tanstack/react-table";
 import {
   AlertCircle,
+  ChevronLeftIcon,
+  ChevronRightIcon,
   Clock,
   FilterIcon,
   GraduationCap,
@@ -21,7 +24,7 @@ import {
   MapPin,
   Search,
   Users,
-  XIcon,
+  XIcon
 } from "lucide-react";
 import { useCallback, useState } from "react";
 import { cn } from "../lib/utils";
@@ -29,6 +32,7 @@ import { PhoneNumber } from "./PhoneNumber";
 import { Specialties } from "./Specialties";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import {
   Table,
   TableBody,
@@ -120,6 +124,7 @@ export function AdvocatesTable({ initialQuery = "" }: AdvocatesTableProps) {
     getSortedRowModel: getSortedRowModel(),
     onGlobalFilterChange: setGlobalFilter,
     onSortingChange: setSorting,
+    getPaginationRowModel: getPaginationRowModel(),
     globalFilterFn: (row, columnId, filterValue) => {
       const searchValue = filterValue.toLowerCase();
       const advocate = row.original as Advocate;
@@ -161,6 +166,12 @@ export function AdvocatesTable({ initialQuery = "" }: AdvocatesTableProps) {
       globalFilter,
       columnFilters,
       sorting,
+    },
+    initialState: {
+      pagination: {
+        pageIndex: 0,
+        pageSize: 10,
+      },
     },
   });
 
@@ -263,18 +274,7 @@ export function AdvocatesTable({ initialQuery = "" }: AdvocatesTableProps) {
             Advanced Filters
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[
-              { id: "firstName", label: "First Name", icon: Users },
-              { id: "lastName", label: "Last Name", icon: Users },
-              { id: "city", label: "City", icon: MapPin },
-              { id: "degree", label: "Degree", icon: GraduationCap },
-              { id: "specialties", label: "Specialties", icon: Users },
-              {
-                id: "yearsOfExperience",
-                label: "Years of Experience",
-                icon: Clock,
-              },
-            ].map(option => {
+            {advancedFilters.map(option => {
               const IconComponent = option.icon;
               return (
                 <div key={option.id} className="space-y-2">
@@ -394,6 +394,61 @@ export function AdvocatesTable({ initialQuery = "" }: AdvocatesTableProps) {
             </div>
           </div>
         )}
+
+        <div className="flex flex-col sm:flex-row justify-between items-center gap-4 p-6 border-t border-gray-100 bg-gray-50/30">
+          <div className="flex items-center gap-3">
+            <Select
+              value={table.getState().pagination.pageSize.toString()}
+              onValueChange={value => {
+                table.setPageSize(Number(value));
+              }}
+            >
+              <SelectTrigger className="w-20">
+                <SelectValue placeholder="10" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="15">15</SelectItem>
+              </SelectContent>
+            </Select>
+
+            <span className="text-sm text-gray-600 font-medium">
+              items per page
+            </span>
+          </div>
+
+          {table.getPageCount() > 1 && (
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => table.previousPage()}
+                disabled={!table.getCanPreviousPage()}
+                className="px-3 py-2"
+              >
+                <ChevronLeftIcon className="h-4 w-4 mr-1" />
+                Previous
+              </Button>
+
+              <div className="flex items-center gap-1 px-3">
+                <span className="text-sm text-gray-600">
+                  Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}
+                </span>
+              </div>
+
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => table.nextPage()}
+                disabled={!table.getCanNextPage()}
+                className="px-3 py-2"
+              >
+                Next
+                <ChevronRightIcon className="h-4 w-4 ml-1" />
+              </Button>
+            </div>
+          )}
+        </div>
       </section>
     </div>
   );
